@@ -1,4 +1,4 @@
-﻿$Repo = if ($env:HERMES_REPO) { $env:HERMES_REPO } else { 'az7803499/dsh-infinite-gen-n' }
+$Repo = if ($env:HERMES_REPO) { $env:HERMES_REPO } else { 'az7803499/dsh-infinite-gen-n' }
 $Ref = if ($env:HERMES_REF) { $env:HERMES_REF } else { 'main' }
 $TargetDir = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $env:LOCALAPPDATA 'hermes' }
 
