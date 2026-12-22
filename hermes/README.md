@@ -33,7 +33,7 @@ macOS / Linux：
 curl -fsSL https://raw.githubusercontent.com/az7803499/dsh-infinite-gen-n/main/hermes/install-online.sh | bash
 ```
 
-自定义仓库或分支：`$env:HERMES_REPO='owner/repo'; $env:HERMES_REF='main'` 后执行上面的命令；或直接传参 `.\hermes\install-online.ps1 -Repo 'owner/repo' -Ref 'main' -TargetDir 'D:\hermes-home'`。
+自定义仓库或分支：先设环境变量再执行上面的命令，例如 `$env:HERMES_REPO='owner/repo'; $env:HERMES_REF='main'; $env:HERMES_HOME='D:\hermes-home'`。
 
 ## 安装
 
