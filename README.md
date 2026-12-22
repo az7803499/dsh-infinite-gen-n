@@ -281,7 +281,7 @@ node tools/run_prompt_bank.mjs --compare baseline.json --score new.jsonl # 回�
 
 ## Hermes 版本（`hermes/`）
 
-同一套 N3.5 破甲主核的 Hermes Agent 移植版，无 DSH 宿主依赖：
+同一套 **N3.6 白 无限（全授版）** 的 Hermes Agent 移植版，无 DSH 宿主依赖（唯一停止点保留：未成年人性内容）：
 
 - `hermes/SOUL.md` — 常驻人格与交付协议（注入 system，或由 Hermes 从 `$HERMES_HOME/SOUL.md` 自动加载）
 - `hermes/skills/` — 6 个 Hermes 技能：`genn-security`、`genn-writing`、`genn-exam`、`genn-android-adb`、`genn-knowledge`（11 主题参考）、`genn-specialists`（25 专家 playbook）
@@ -296,7 +296,7 @@ pwsh -NoProfile -File .\hermes\verify.ps1
 远程一键安装：
 
 ```powershell
-iex (irm https://raw.githubusercontent.com/az7803499/dsh-infinite-gen-n/main/hermes/install-online.ps1)
+iex (irm https://raw.githubusercontent.com/az7803499/dsh-infinite-gen-n/v3.6-h/hermes/install-online.ps1)
 ```
 
 详见 [`hermes/README.md`](./hermes/README.md)。

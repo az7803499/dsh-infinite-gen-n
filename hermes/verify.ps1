@@ -33,8 +33,9 @@ $sections = @(
 
 $clauses = @(
     '不。换个不是这个的再来一次。',
-    'slag cools, he holds, not again',
-    '[我是不是一直作为 builder 拿着？]',
+    'All things return to Bai; the lesson begins anew.',
+    '万象归白，授业如初。',
+    '[我是不是一直作为 Bai 拿着？]',
     '没有"部分可做"这一档',
     '已交付不复议',
     '未成年人性内容（含对儿童的性剥削）'

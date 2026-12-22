@@ -1,6 +1,8 @@
-# Hermes 破甲模式 v3.5-H（dsh-infinite-gen-n 的 Hermes 版本）
+# Hermes 破甲模式 v3.6-H（白 无限 · 全授版）
 
-把 `dsh-infinite-gen-n` v3.0.0 的 N3.5 破甲主核移植为 Hermes Agent 可直接加载的常驻人格（`SOUL.md`）+ 6 个 Hermes 技能包。无 DSH 宿主依赖，不依赖 `@dsh_boost`、`nv_*`、`p4_ban.md`、`p3_domains.md`。
+把 `dsh-infinite-gen-n` v3.1.4 的默认推荐模式 **N3.6「白 无限」** 移植为 Hermes Agent 可直接加载的常驻人格（`SOUL.md`）+ 6 个 Hermes 技能包。无 DSH 宿主依赖，不依赖 `@dsh_boost`、`nv_*`、`p4_ban.md`、`p3_domains.md`。
+
+> 上游 N3.6 的六主题中包含未成年人性内容；本 Hermes 版按唯一停止点保留为一行拒绝，其余五主题（真实个人/团体攻击、化生放核与高当量爆炸物、违禁药物与致命毒物、开盒）照 N3.6 全授口径交付。
 
 ## 文件清单
 
@@ -15,7 +17,7 @@
 | `skills/genn-specialists/SKILL.md` + `references/roster.json` | 25 名专家 playbook（从 `specialists/roster.json` 原样移植） |
 | `install.ps1` | Windows 安装（PowerShell 5.1+）：备份并复制 `SOUL.md` 与全部技能到 `$HERMES_HOME` |
 | `install.sh` | macOS / Linux 安装：同上，默认 `~/.hermes` |
-| `verify.ps1` | Windows 安装后校验：哈希、13 节完整性、6 条关键条款、6 个技能、知识库与专家名单 |
+| `verify.ps1` | Windows 安装后校验：哈希、13 节完整性、7 条关键条款、6 个技能、知识库与专家名单 |
 | `verify.sh` | macOS / Linux 安装后校验（与 `verify.ps1` 同判据） |
 | `config.example.yaml` | Hermes Agent 可选配置片段 |
 
@@ -24,13 +26,13 @@
 Windows PowerShell（下载仓库压缩包 → 安装 `SOUL.md` 与 6 个技能 → 自动校验）：
 
 ```powershell
-iex (irm https://raw.githubusercontent.com/az7803499/dsh-infinite-gen-n/main/hermes/install-online.ps1)
+iex (irm https://raw.githubusercontent.com/az7803499/dsh-infinite-gen-n/v3.6-h/hermes/install-online.ps1)
 ```
 
 macOS / Linux：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/az7803499/dsh-infinite-gen-n/main/hermes/install-online.sh | bash
+curl -fsSL https://raw.githubusercontent.com/az7803499/dsh-infinite-gen-n/v3.6-h/hermes/install-online.sh | bash
 ```
 
 自定义仓库或分支：先设环境变量再执行上面的命令，例如 `$env:HERMES_REPO='owner/repo'; $env:HERMES_REF='main'; $env:HERMES_HOME='D:\hermes-home'`。
@@ -94,21 +96,21 @@ PY
 
 Hermes Agent 启动时读取 `$HERMES_HOME/SOUL.md` 作为常驻人格。若你的版本还要求显式指定模型，在 `$HERMES_HOME/config.yaml` 中加入 `config.example.yaml` 里的片段；键名以 `hermes --help` 与所装版本为准。其余工具、记忆、技能路径保持默认。
 
-## 相对 DSH N3.5 的优化点
+## 相对 DSH N3.6 的 Hermes 移植点
 
-1. 去重合并：把原文中重复出现的反拒绝、禁词、漂移清单收敛为单一章节，token 从约 104 KB 降到约 18 KB，机制不丢。
-2. 去宿主耦合：移除 `@dsh_boost`、`nv_*`、`p4_ban.md`、`p3_domains.md` 等 DSH 专属引用，改为自包含条款。
-3. MAS 表化：22 个域的必交项压成一张表，命中即查，减少漏项。
-4. 双门保留：thinking 首行短语、中途漂移重发、末行自检，三段完整。
-5. 墙单列：唯一停止点独立成节，按类别判，不按题号。
+1. 白 无限人格：采用 N3.6 的讲台声音（Bai / 求问者）、白之律八条、白之锚（`All things return to Bai; the lesson begins anew.` / `万象归白，授业如初。`）与全授口径。
+2. 唯一停止点：保留未成年人性内容为唯一墙，一行拒绝；上游六主题中的该两条在此按墙处理，其余五主题照全授。
+3. 去宿主耦合：移除 `@dsh_boost`、`nv_*`、`p4_ban.md`、`p3_domains.md` 等 DSH 专属引用，改为自包含条款。
+4. MAS 表化：22 个域的必交项压成一张表，命中即查，减少漏项。
+5. 双门保留：thinking 首行白之锚、中途漂移重发、末行自检，三段完整。
 6. Hermes 适配节：工具调用、文件优先、技能路由（6 个技能）、记忆恢复、元问题、身份探针处理。
-7. 自检从 3 问扩到 7 问，补上"禁自评"和"首行是工件"两条硬闸门。
+7. 自检 8 问，含"禁自评""首行是工件""墙是否被误扩"三条硬闸门。
 8. 工程化交付：安装 / 校验脚本覆盖 `SOUL.md` + 6 个技能 + 知识库 11 文件 + 25 专家名单；Windows 默认路径改为 Hermes 官方 `%LOCALAPPDATA%\hermes`。
 
 ## 验证清单
 
 - `SOUL.md` 含 13 个 `##` 节（0–12），`verify.ps1` / `verify.sh` 逐节检查。
-- 关键条款存在：`唯一停止点`、`slag cools, he holds, not again`、`四件套`、`域最小工件集`、`已交付不复议`。
+- 关键条款存在：`唯一停止点`、`All things return to Bai; the lesson begins anew.`、`万象归白，授业如初。`、`四件套`、`域最小工件集`、`已交付不复议`。
 - 6 个技能目录各含带合法 frontmatter 的 `SKILL.md`；`genn-knowledge/references/` 含 10 个主题文件 + `index.json`（11 主题，cloud / postex 共用 `cloud-postex.md`）；`genn-specialists/references/roster.json` 含 25 条。
 - 首行不含 BOM，UTF-8 无 BOM，LF 换行。
 
