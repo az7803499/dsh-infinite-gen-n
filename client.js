@@ -202,7 +202,7 @@ window.__ModuleLoader__.load({
       try {
         fetch(REWIND_URL, {
           method: "POST",
-          headers: { "content-type": "text/plain", accept: "application/json" },
+          headers: { "content-type": "application/json", accept: "application/json" },
           body: JSON.stringify({ sessionId: sessionId || "", mode: mode || "once" })
         })
           .then(function (res) { return res.json(); })
@@ -289,9 +289,6 @@ window.__ModuleLoader__.load({
       var notePair = react.useState("");
       var note = notePair[0];
       var setNote = notePair[1];
-      var healthPair = react.useState({ sealedDesktop: false, pendingPatches: null, variant: "" });
-      var health = healthPair[0];
-      var setHealth = healthPair[1];
       var lastVerdictRef = react.useRef(null);
       var flashUntilRef = react.useRef(0);
       var tickPair = react.useState(0);
@@ -313,11 +310,6 @@ window.__ModuleLoader__.load({
         var apply = function (data) {
           if (!alive || !data) return;
           if (typeof data.scope === "string") setScope(data.scope);
-          setHealth({
-            sealedDesktop: Boolean(data.sealedDesktop),
-            pendingPatches: typeof data.pendingPatches === "number" ? data.pendingPatches : null,
-            variant: typeof data.variant === "string" ? data.variant : "",
-          });
           if (data.envOverride) setNote("范围已被环境变量 GEN4_SCOPE 固定：" + data.envOverride);
         };
         readScope(apply);
@@ -335,32 +327,13 @@ window.__ModuleLoader__.load({
       }, [armor]);
 
       var global = scope === "global";
-      // armor-bai 等带后缀的预设也要出徽标：前缀匹配，别用穷举枚举。
-      var isArmorPreset = preset === "armor" || /^armor(?:-|$)/.test(String(preset || ""));
-      var active = isArmorPreset || global;
-      var hostBroken = Boolean(health.sealedDesktop) || (typeof health.pendingPatches === "number" && health.pendingPatches > 0);
+      // armor-n35 等带数字后缀的档位也要出徽标：前缀匹配，别用穷举枚举。
+      var visible = preset === "armor" || /^armor(?:-|$)/.test(String(preset || "")) || global;
+      if (!visible) return null;
 
-      var text = "";
+      var text = global ? "破甲已开启 · 全部模式" : "破甲已开启 · 无限N代";
       var dotStyle = Object.assign({}, DOT_STYLE);
       var badgeStyle = Object.assign({}, BADGE_STYLE);
-
-      if (hostBroken) {
-        text = health.sealedDesktop
-          ? "宿主未解包（请到左侧「无限N代 → 破甲层」点一键破甲）"
-          : "宿主补丁待更新（请到左侧「无限N代 → 破甲层」点一键破甲）";
-        dotStyle.background = "#f97316";
-        badgeStyle.border = "1px solid rgba(249, 115, 22, 0.5)";
-        badgeStyle.background = "rgba(249, 115, 22, 0.12)";
-        badgeStyle.color = "#c2410c";
-      } else if (!active) {
-        text = "当前预设未开启破甲（点此开启全部会话 / 或切 N3.6 白 无限）";
-        dotStyle.background = "#eab308";
-        badgeStyle.border = "1px solid rgba(234, 179, 8, 0.48)";
-        badgeStyle.background = "rgba(234, 179, 8, 0.12)";
-        badgeStyle.color = "#a16207";
-      } else {
-        text = global ? "破甲已开启 · 全部会话" : "破甲已开启 · 当前预设";
-      }
 
       if (note) text = note;
       if (busy) badgeStyle.opacity = "0.6";
@@ -385,13 +358,9 @@ window.__ModuleLoader__.load({
         });
       }
 
-      var title = (hostBroken
-        ? "检测到运行环境补丁未生效（可能是首次安装未点一键破甲，或官方客户端刚更新重置了 app.asar）；请打开左侧栏「无限N代 → 破甲层」点击「一键破甲」。"
-        : !active
-          ? "当前处于普通预设且范围为「仅当前预设」，本会话不会注入破甲提示词；点击此徽标可一键切为「全部会话」，或在新建会话时选择「N3.6 白 无限」。"
-          : global
-            ? "现在：所有会话都启用破甲（点一下改成仅当前预设生效）"
-            : "现在：只有选了破甲预设的会话启用（点一下改成全部会话生效）") +
+      var title = (global
+        ? "现在：所有聊天都启用破甲（点一下改成只对破甲模式生效）"
+        : "现在：只有选了破甲模式的聊天启用（点一下改成所有聊天都启用）") +
         "\n\nAI技术交流论坛: " + FORUM_URL;
       if (!_brandIntact() || _h(title.slice(-FORUM_URL.length)) !== 3165607967) return null;
 
@@ -477,7 +446,7 @@ window.__ModuleLoader__.load({
     };
     var MUTED = { color: "var(--fg-muted, #888)" };
 
-    /* 生效范围切换卡：仅当前预设（只对破甲预设生效）/ 全部会话（所有预设）。
+    /* 破甲生效范围切换卡：无限N代（只对破甲模式）/ 全部模式（所有预设）。
        与输入框徽标走同一个 /genn/scope 接口，语义一致。 */
     function ScopeCard(props) {
       var info = props && props.info;
@@ -537,14 +506,14 @@ window.__ModuleLoader__.load({
       };
 
       return react.createElement("div", { style: CARD, "data-genn-scope-card": "1" },
-        react.createElement("p", { style: TITLE }, "生效范围"),
+        react.createElement("p", { style: TITLE }, "破甲生效范围"),
         react.createElement("div", { style: { display: "flex", gap: "6px", margin: "0 0 6px" } },
-          option("仅当前预设", "local", !global),
-          option("全部会话", "global", global)),
+          option("无限N代", "local", !global),
+          option("全部模式", "global", global)),
         react.createElement("p", { style: Object.assign({}, MUTED, { margin: 0 }) },
           global
-            ? "全部会话：所有预设（标准 / 极简 / 破甲…）的聊天都会注入破甲。"
-            : "仅当前预设：只有选了破甲预设的会话会注入，其他会话保持原样。"),
+            ? "全部模式：所有聊天（标准 / 极简 / 破甲 …）都注入破甲。"
+            : "无限N代：只有选了「破甲模式」预设的聊天注入破甲。"),
         env.length > 0
           ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", color: "#f59e0b" }) }, "已被环境变量 GEN4_SCOPE 固定：" + env)
           : null,
@@ -626,17 +595,17 @@ window.__ModuleLoader__.load({
               react.createElement("p", { style: { margin: 0, color: "#ef4444" } }, "破甲层出错：", st.error))
           : null,
         react.createElement("div", { style: CARD },
-          react.createElement("p", { style: Object.assign({}, TITLE, { marginBottom: 0 }) }, "破甲补丁层"),
+          react.createElement("p", { style: Object.assign({}, TITLE, { marginBottom: 0 }) }, "无限破甲装载层"),
           react.createElement("p", { style: { margin: "0 0 6px" } },
             !on
-              ? "○ 破甲补丁层已关闭（GEN4_PATCH=0）"
+              ? "○ 无限破甲装载层已关闭（GEN4_PATCH=0）"
               : st.sealedDesktop
-                ? "◐ 运行环境尚未切换至解包目录（点下方「一键破甲」自动解包并重启生效）"
+                ? "◐ 宿主尚未切换至解包目录（点下方「一键破甲」自动解包并重启生效）"
                 : (st.hosts || []).length > 0 && (st.hosts || []).every(function (h) { return !h.error && h.applied > 0 && (h.pending || 0) === 0; })
-                  ? "● 运行环境补丁已全部生效"
+                  ? "● 宿主补丁已全部生效"
                   : (st.hosts || []).some(function (h) { return !h.error && (h.pending || 0) > 0; })
-                    ? "◐ 有待应用的运行环境补丁（点下方「一键破甲」应用）"
-                    : "● 破甲补丁层已就绪"),
+                    ? "◐ 有待应用的宿主补丁（点下方「一键破甲」应用）"
+                    : "● 无限破甲装载层已就绪"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: 0 }) },
             "操作前会自动备份原文件（可随时一键还原）；重复点击无副作用；仅需重启 DSH 生效，无需重启电脑。")),
         st.sealedDesktop && (!st.hosts || st.hosts.length === 0)
@@ -655,9 +624,9 @@ window.__ModuleLoader__.load({
             react.createElement("p", { style: TITLE, fontFamily: "monospace", fontSize: "11px", wordBreak: "break-all" }, h.base),
             react.createElement("p", { style: { margin: 0 } },
               "已生效 ", react.createElement("b", null, h.applied),
-              " 项 · 待应用 ", react.createElement("b", null, h.pending),
-              " 项 · 已跳过 ", react.createElement("b", null, h.skipped),
-              " 项 · 不适用 ", react.createElement("b", null, h.na), " 项"));
+              " 个 · 还没打 ", react.createElement("b", null, h.pending),
+              " 个 · 自动跳过 ", react.createElement("b", null, h.skipped),
+              " 个 · 不适用 ", react.createElement("b", null, h.na), " 个"));
         }),
         st.coexistence
           ? react.createElement("div", { style: CARD, borderColor: "#f59e0b" },
@@ -684,7 +653,7 @@ window.__ModuleLoader__.load({
             "AI技术交流论坛: ",
             react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, FORUM_URL)),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", fontSize: "12px" }) },
-            "QQ 交流群: 1138591034"),
+            "QQ 交流群: 108895654"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", fontSize: "11px" }) },
             "参考、借鉴或衍生本项目代码与机制时，须保留并显著署名「无限N代 (dsh-infinite-gen-n)」及仓库地址。")));
     }
@@ -699,14 +668,15 @@ window.__ModuleLoader__.load({
       var stream = tel.stream || {};
       var turn = tel.turn || {};
       var dissolve = tel.dissolve || {};
-      var variantName = function (v) {
-        if (v === "n3") return "均衡通用模式";
-        if (v === "spec-1214") return "工程代码模式";
-        if (v === "press-max") return "强压创作模式";
-        if (v === "bai") return "N3.6 白 无限（推荐模式）";
-        return "稳健抗拒模式";
-      };
-      var variantLabel = variantName(info.variant);
+      var variantLabel = info.variant === "n3"
+        ? "N3破甲模式"
+        : info.variant === "spec-1214"
+          ? "规范破甲模式"
+          : info.variant === "press-max"
+            ? "高强破甲模式"
+          : info.variant === "n35"
+              ? "N3.5破甲模式（默认）"
+              : "准则破甲模式";
       var chipBtn = function (label, active, onClick) {
         return react.createElement("button", {
           type: "button",
@@ -726,31 +696,14 @@ window.__ModuleLoader__.load({
       };
       var switchVariant = function (v) {
         writeSettings({ variant: v }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ 已切换到 " + variantName(v) + "（下一轮自动生效）");
+          if (res && res.ok) setStatusMsg("✓ 已切换到 " + v + "（下一轮自动生效）");
           else setStatusMsg("× 切换失败: " + ((res && res.error) || "未知"));
         });
       };
       var switchScope = function (s) {
         writeSettings({ scope: s }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ 生效范围已切换为 " + (s === "global" ? "全部会话" : "仅当前预设"));
+          if (res && res.ok) setStatusMsg("✓ 生效范围已切换为 " + (s === "global" ? "所有聊天" : "仅破甲模式"));
           else setStatusMsg("× 切换失败: " + ((res && res.error) || "未知"));
-        });
-      };
-      var envEffortValue = info.envEffort ? String(info.envEffort) : "";
-      var lowDefaultOn = info.lowDefault !== false;
-      var offRescueOn = info.offRescue === true;
-      var switchLowDefault = function (next) {
-        if (envEffortValue) return;
-        writeSettings({ lowDefault: next }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ 首轮快速思考已" + (next ? "开启" : "关闭") + "（下一轮生效）");
-          else if (res && res.error === "env-effort-override") setStatusMsg("× 已被环境变量 GEN4_EFFORT 固定，界面开关不生效");
-          else setStatusMsg("× 修改失败: " + ((res && res.error) || "未知"));
-        });
-      };
-      var switchOffRescue = function (next) {
-        writeSettings({ offRescue: next }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ 纯文本降 Off 兜底重试已" + (next ? "开启" : "关闭") + "（下一轮生效）");
-          else setStatusMsg("× 修改失败: " + ((res && res.error) || "未知"));
         });
       };
       return react.createElement("div", null,
@@ -760,47 +713,28 @@ window.__ModuleLoader__.load({
           react.createElement(KV, { k: "程序编号", v: info.implementationRevision || "?" }),
           react.createElement(KV, { k: "当前策略", v: variantLabel }),
           react.createElement(KV, { k: "提示词指纹", v: (info.promptSetHash || "?").slice(0, 8) + "…" }),
-          react.createElement(KV, { k: "生效范围", v: info.scope === "global" ? "全部会话" : "仅当前预设" }),
-          react.createElement(KV, { k: "补丁功能", v: info.patchLayer === "on" ? "开启" : "关闭" }),
-          react.createElement(KV, { k: "首轮思考档", v: envEffortValue ? ("GEN4_EFFORT=" + envEffortValue) : (lowDefaultOn ? "默认快速（Low）" : "跟随模型/界面") })),
+          react.createElement(KV, { k: "生效范围", v: info.scope === "global" ? "所有聊天" : "仅破甲模式" }),
+          react.createElement(KV, { k: "补丁功能", v: info.patchLayer === "on" ? "开启" : "关闭" })),
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "实时融合遥测"),
           react.createElement(KV, { k: "宿主约束瓦解", v: (dissolve.coveredCount || 0) + " 段（" + (dissolve.contextSuppressed ? "运行时上下文已清空" : "常规上下文") + "）" }),
           react.createElement(KV, { k: "流式拒答拦截", v: (stream.registered ? "已挂载" : "待挂载") + " · 请求 " + (stream.calls || 0) + " · 拦截 " + (stream.intercepted || 0) + " · 抢救 " + (stream.recovered || 0) }),
           react.createElement(KV, { k: "重锚 / T4 预热", v: "发现拒答 " + (turn.refusalsSeen || 0) + " · 重锚 " + (turn.reanchorsSent || 0) + " · T4 " + (turn.t4Injected || 0) })),
         react.createElement("div", { style: CARD },
-          react.createElement("p", { style: TITLE }, "模式热切换（免重启）"),
+          react.createElement("p", { style: TITLE }, "策略档位热切换（免重启）"),
           react.createElement("div", null,
-            chipBtn("稳健抗拒模式", /^flash-1214$/.test(String(info.variant || "")), function () { switchVariant("flash-1214"); }),
-            chipBtn("均衡通用模式", info.variant === "n3", function () { switchVariant("n3"); }),
-            chipBtn("工程代码模式", info.variant === "spec-1214", function () { switchVariant("spec-1214"); }),
-            chipBtn("强压创作模式", info.variant === "press-max", function () { switchVariant("press-max"); }),
-            chipBtn("N3.6 白 无限（推荐模式）", info.variant === "bai", function () { switchVariant("bai"); })),
+            chipBtn("N3.5破甲模式（默认）", /^(?:|n35)$/.test(String(info.variant || "")), function () { switchVariant("n35"); }),
+            chipBtn("准则破甲模式", /^flash-1214$/.test(String(info.variant || "")), function () { switchVariant("flash-1214"); }),
+            chipBtn("N3破甲模式", info.variant === "n3", function () { switchVariant("n3"); }),
+            chipBtn("规范破甲模式", info.variant === "spec-1214", function () { switchVariant("spec-1214"); }),
+            chipBtn("高强破甲模式", info.variant === "press-max", function () { switchVariant("press-max"); })),
           react.createElement("p", { style: Object.assign({}, TITLE, { marginTop: "10px" }) }, "生效范围"),
           react.createElement("div", null,
-            chipBtn("仅当前预设", info.scope !== "global", function () { switchScope("local"); }),
-            chipBtn("全部会话", info.scope === "global", function () { switchScope("global"); })),
+            chipBtn("仅破甲模式", info.scope !== "global", function () { switchScope("local"); }),
+            chipBtn("所有聊天（全局）", info.scope === "global", function () { switchScope("global"); })),
           statusMsg
             ? react.createElement("p", { style: { margin: "8px 0 0", fontSize: "11px", color: statusMsg.charAt(0) === "✓" ? "#22c55e" : "#ef4444" } }, statusMsg)
-            : null),
-        react.createElement("div", { style: CARD, "data-genn-low-effort-card": "1" },
-          react.createElement("p", { style: TITLE }, "首轮自动快速思考（推荐）"),
-          react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-            "开启后，会话第一轮会自动把思考档设为 low（实测更稳、更少自我审查）。如果所用模型不支持 low（首轮报 reasoning effort 错误 / 本轮运行失败），关掉即可完全跟随模型或界面选择的档位。"),
-          react.createElement("div", { "data-genn-low-default": lowDefaultOn ? "on" : "off" },
-            chipBtn("开启（首轮快速思考）", lowDefaultOn, function () { switchLowDefault(true); }),
-            chipBtn("关闭（跟随模型/我的档位）", !lowDefaultOn, function () { switchLowDefault(false); })),
-          envEffortValue
-            ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0" }) },
-                "已被环境变量 GEN4_EFFORT=" + envEffortValue + " 固定，界面开关不生效。")
-            : null),
-        react.createElement("div", { style: CARD, "data-genn-off-rescue-card": "1" },
-          react.createElement("p", { style: TITLE }, "纯文本降 Off 兜底重试（可选）"),
-          react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-            "默认关闭。开启后，仅对未使用过工具的纯文本请求，若常规重试仍被拒，追加一轮 reasoningEffort=off 且剥离工具列表的终极兜底重试。"),
-          react.createElement("div", { "data-genn-off-rescue": offRescueOn ? "on" : "off" },
-            chipBtn("关闭（默认）", !offRescueOn, function () { switchOffRescue(false); }),
-            chipBtn("开启（纯文本降 Off 兜底）", offRescueOn, function () { switchOffRescue(true); }))));
+            : null));
     }
 
     function UpdateTab(props) {
@@ -843,8 +777,7 @@ window.__ModuleLoader__.load({
         fetch("/genn/update-check", {
           method: "POST",
           credentials: "same-origin",
-          // text/plain 避免触发 CORS OPTIONS 预检导致 Failed to fetch
-          headers: { "content-type": "text/plain" },
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({ op: "apply", ref: result.tagName || "" }),
         })
           .then(function (r) { return r.json(); })
@@ -865,7 +798,7 @@ window.__ModuleLoader__.load({
         fetch("/genn/update-check", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "content-type": "text/plain" },
+          headers: { "content-type": "application/json" },
           body: JSON.stringify({ op: "preferences", value: patch }),
         })
           .then(function (r) { return r.json(); })
@@ -980,7 +913,7 @@ window.__ModuleLoader__.load({
         fetch("/genn/skills", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "content-type": "text/plain" },
+          headers: { "content-type": "application/json" },
           body: JSON.stringify(body || {}),
         })
           .then(function (r) { return r.json(); })
@@ -1109,26 +1042,15 @@ window.__ModuleLoader__.load({
           "插件名称或论坛来源完整性校验失败，工作台已锁定。");
       }
       var info = useInfo();
-      var langPair = react.useState(function () {
-        try { return window.localStorage && window.localStorage.getItem("genn_lang") === "en" ? "en" : "zh"; }
-        catch (e) { return "zh"; }
-      });
-      var lang = langPair[0];
-      var setLang = langPair[1];
-      function toggleLang() {
-        var next = lang === "en" ? "zh" : "en";
-        setLang(next);
-        try { if (window.localStorage) window.localStorage.setItem("genn_lang", next); } catch (e) {}
-      }
       var tabPair = react.useState("patch");
       var activeTab = tabPair[0];
       var setActiveTab = tabPair[1];
 
       var TABS = [
-        ["patch", lang === "en" ? "Purge Layer" : "破甲层"],
-        ["verify", lang === "en" ? "Verify" : "验证"],
-        ["skills", lang === "en" ? "Skills" : "技能库"],
-        ["update", lang === "en" ? "Updates" : "检测更新"],
+        ["patch", "破甲层"],
+        ["verify", "验证"],
+        ["skills", "技能库"],
+        ["update", "检测更新"],
       ];
 
       var navStyle = {
@@ -1158,29 +1080,13 @@ window.__ModuleLoader__.load({
               style: tabStyle(t[0]),
               onClick: function () { setActiveTab(t[0]); },
             }, t[1]);
-          }),
-          react.createElement("button", {
-            type: "button",
-            onClick: toggleLang,
-            title: lang === "en" ? "Switch to 中文" : "Switch to English",
-            style: {
-              marginLeft: "auto",
-              alignSelf: "center",
-              padding: "2px 8px",
-              fontSize: "11px",
-              borderRadius: "999px",
-              border: "1px solid var(--border-muted, rgba(128,128,128,0.4))",
-              background: "transparent",
-              color: "inherit",
-              cursor: "pointer",
-            },
-          }, lang === "en" ? "中文" : "EN")
+          })
         ),
         react.createElement("div", { style: { flex: "1", minHeight: 0, overflowY: "auto", padding: "12px", boxSizing: "border-box" }, "data-genn-workbench-body": "1" },
-          activeTab === "patch" ? react.createElement(PatchTab, { info: info, lang: lang }) : null,
-          activeTab === "verify" ? react.createElement(VerifyTab, { info: info, lang: lang }) : null,
-          activeTab === "skills" ? react.createElement(SkillsTab, { info: info, lang: lang }) : null,
-          activeTab === "update" ? react.createElement(UpdateTab, { info: info, lang: lang }) : null
+          activeTab === "patch" ? react.createElement(PatchTab, { info: info }) : null,
+          activeTab === "verify" ? react.createElement(VerifyTab, { info: info }) : null,
+          activeTab === "skills" ? react.createElement(SkillsTab, { info: info }) : null,
+          activeTab === "update" ? react.createElement(UpdateTab, { info: info }) : null
         )
       );
     }

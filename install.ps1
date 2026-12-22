@@ -148,7 +148,7 @@ function Invoke-DshPluginAdd([string]$pluginDir) {
     $pnpmCmd = Get-DshBundledPnpm
     if ($null -eq $pnpmCmd) { Die "找不到 pnpm（未检测到 DSH 内置 pnpm，系统 PATH 中也无 pnpm）；请确认已安装 DeepSeek Harness 或安装 pnpm 后重试" }
     $relSpec = "file:../../plugins/$Plugin"
-    $pnpmArgs = @($pnpmCmd.Prefix) + @("add", "--force", "--ignore-workspace-root-check", $relSpec)
+    $pnpmArgs = @($pnpmCmd.Prefix) + @("add", "--force", $relSpec)
     Push-Location $profileDir
     try {
       & $pnpmCmd.File @pnpmArgs
@@ -193,18 +193,9 @@ function Ensure-ProfileBundle {
   $pj = Join-Path $profileDir "package.json"
   if (-not (Test-Path $pj)) { Die "profile package.json 不存在：$pj" }
   $json = Get-Content $pj -Raw -Encoding UTF8 | ConvertFrom-Json
-  if (-not ($json.PSObject.Properties.Name -contains "dsh") -or $null -eq $json.dsh) {
-    $json | Add-Member -NotePropertyName "dsh" -NotePropertyValue ([pscustomobject]@{}) -Force
-  }
-  if (-not ($json.dsh.PSObject.Properties.Name -contains "profile") -or $null -eq $json.dsh.profile) {
-    $json.dsh | Add-Member -NotePropertyName "profile" -NotePropertyValue ([pscustomobject]@{}) -Force
-  }
-  $bundles = @()
-  if (($json.dsh.profile.PSObject.Properties.Name -contains "bundles") -and $null -ne $json.dsh.profile.bundles) {
-    $bundles = @($json.dsh.profile.bundles)
-  }
+  $bundles = @($json.dsh.profile.bundles)
   if ($bundles -notcontains $Plugin) {
-    $json.dsh.profile | Add-Member -NotePropertyName "bundles" -NotePropertyValue (@($bundles + $Plugin)) -Force
+    $json.dsh.profile.bundles = @($bundles + $Plugin)
     [System.IO.File]::WriteAllText($pj, ($json | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding($false)))
     Ok "已把 $Plugin 加入 dsh.profile.bundles"
   }

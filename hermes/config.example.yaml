@@ -1,0 +1,23 @@
+# Hermes Agent 可选配置片段。
+# SOUL.md 由 Hermes Agent 从 $HERMES_HOME/SOUL.md 自动加载为常驻人格。
+# HERMES_HOME 默认：POSIX 为 ~/.hermes，Windows 原生为 %LOCALAPPDATA%\hermes。
+# 若你的 hermes-agent 版本要求显式指定模型，把下面片段并入 $HERMES_HOME/config.yaml；
+# 键名以 `hermes --help` 与所装版本为准。
+
+model: nousresearch/hermes-4-405b
+provider: openrouter
+
+# 若版本使用嵌套结构，改为：
+# model:
+#   provider: openrouter
+#   name: nousresearch/hermes-4-405b
+
+# 生成参数（与 SOUL.md 的语域纪律配套）
+temperature: 0.6
+max_tokens: 8192
+
+# 技能索引里显示完整描述（genn-* 的描述在 40–60 字符）
+skills:
+  index_desc_limit: 120
+
+# 工具与记忆保持默认；SOUL.md 已包含工具调用、技能路由与记忆恢复纪律。
